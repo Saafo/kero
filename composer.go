@@ -4,6 +4,7 @@ import (
 	"math"
 	"runtime"
 	"strings"
+	"time"
 	"unicode/utf8"
 
 	"github.com/egoist/mygo"
@@ -404,6 +405,7 @@ func (a *App) paneComposer(c *ui.Context, pal *palette, s *proto.Session, p *pro
 			in := ui.TextAreaBase(c.Key("ed"), &st.draft).
 				Grow(1).FillWidth().MinWidth(0).
 				Font(termFam).FontSize(fontSize).FixedLineHeight(lineH).TextColor(pal.text).
+				CaretWidth(2).
 				Lines(1, 6).
 				Placeholder(emptyPlaceholder).PlaceholderColor(pal.textFaint).
 				Label("Modern Input").
@@ -440,6 +442,17 @@ func (a *App) paneComposer(c *ui.Context, pal *palette, s *proto.Session, p *pro
 			}
 
 			selStart, selEnd := in.TextSelection()
+			if st.vim.normal {
+				rs := []rune(st.draft)
+				// Clicking inside TextAreaBase in Normal mode collapses the
+				// 1-char block selection to a zero-width caret; restore the
+				// block highlight immediately while preserving drag selections.
+				if len(rs) > 0 && selStart == selEnd {
+					pos := clampNormalCaret(rs, selStart)
+					in.SetTextSelection(pos, pos+1)
+					selStart, selEnd = pos, pos+1
+				}
+			}
 			st.selStart, st.selEnd = selStart, selEnd
 			if st.vim.normal {
 				st.caret = selStart
@@ -447,10 +460,22 @@ func (a *App) paneComposer(c *ui.Context, pal *palette, s *proto.Session, p *pro
 				st.caret = selEnd
 			}
 
+			if inputFocused && !st.vim.normal && !st.nl.loading {
+				// Keep MyGo's 530ms caret blink alive past its 30s idle cutoff
+				// (57*530ms = 30.21s lands on an odd off-phase and freezes invisible).
+				c.After(265 * time.Millisecond)
+			}
+
 			if in.Changed() {
 				a.onComposerDraftChanged(p, st)
 			}
 			st.prevDraft = st.draft
+
+			if st.vim.normal && st.draft == "" && inputFocused {
+				charW, _ := c.MeasureText(0, ui.Span{Text: "M", Font: termFam, Size: fontSize, Weight: a.set.FontWeight})
+				ui.Box(c.Key("vim-empty-caret")).Absolute().Left(0).Top(1).Size(max(charW, 7), max(lineH-2, 12)).
+					Radius(1.5).Background(pal.accent.Alpha(0.28)).PassThrough()
+			}
 
 			if ghostSuffix != "" && !in.Composing() {
 				ui.Row(c.Key("ghost-inline")).Absolute().Left(0).Top(0).Right(0).Height(lineH).PassThrough().Children(func() {

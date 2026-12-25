@@ -330,8 +330,25 @@ func TestComposerVisibilitySubmitAndPureVimUI(t *testing.T) {
 		t.Fatal("expected Normal-mode prompt glyph ❮")
 	}
 
+	// Clicking inside the input area while in Vim Normal mode must preserve a
+	// 1-char block caret selection instead of collapsing to zero width.
+	edR, ok := tt.Find("Modern Input")
+	if !ok {
+		t.Fatal("Modern Input not found")
+	}
+	tt.ClickAt(edR.X+12, edR.Y+edR.H/2)
+	tt.Frame()
+	if !st.vim.normal {
+		t.Fatal("clicking input in Normal mode should stay in Normal mode")
+	}
+	if st.selEnd != st.selStart+1 {
+		t.Fatalf("expected 1-char block caret after clicking in Normal mode, got selection [%d..%d)", st.selStart, st.selEnd)
+	}
+
 	// Normal mode 'x' via InputKeyDown (as real macOS sends while ReadOnly=true)
 	// deletes character under caret without leaking 'x' into text.
+	st.wantCaret = len([]rune(st.draft)) - 1
+	tt.Frame()
 	tt.Key(0, ui.KeyX)
 	tt.Frame()
 	if st.draft != "echo h" {
