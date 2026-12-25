@@ -1,6 +1,7 @@
 package daemon
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -416,6 +417,22 @@ func (d *Daemon) call(c *controlConn, method string, raw json.RawMessage) (any, 
 			return nil, fmt.Errorf("no conversation %s of %s", p.ID, p.Agent)
 		}
 		d.changed()
+		return true, nil
+
+	case "complete":
+		var p proto.CompleteParams
+		if err := decode(&p); err != nil {
+			return nil, err
+		}
+		if d.comp == nil {
+			return proto.CompleteResult{}, nil
+		}
+		return d.comp.Complete(context.Background(), p), nil
+
+	case "complete.warm":
+		if d.comp != nil {
+			d.comp.Warm()
+		}
 		return true, nil
 
 	case "conversation.archive":

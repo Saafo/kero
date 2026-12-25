@@ -77,6 +77,7 @@ type Daemon struct {
 	theme    atomic.Pointer[terminal.Theme]
 	git      *gitFollow
 	convs    convStore
+	comp     *zshCompleter
 	net      *listeners
 	changeCh chan struct{}
 	saveCh   chan struct{}
@@ -185,6 +186,7 @@ func Run(opts Options) error {
 		watchers: map[*controlConn]struct{}{},
 		clients:  map[*proto.ClientInfo]struct{}{},
 		panes:    map[string]*pane{},
+		comp:     newZshCompleter(dir),
 		changeCh: make(chan struct{}, 1),
 		saveCh:   make(chan struct{}, 1),
 		quit:     make(chan struct{}),
@@ -295,7 +297,14 @@ func localPeer(c net.Conn) string {
 	return "local"
 }
 
-func (d *Daemon) stop() { d.quitOnce.Do(func() { close(d.quit) }) }
+func (d *Daemon) stop() {
+	d.quitOnce.Do(func() {
+		if d.comp != nil {
+			d.comp.Close()
+		}
+		close(d.quit)
+	})
+}
 
 // linkCLI keeps bin/kero pointing at this executable (package clilink),
 // which sessions have on their PATH: the kero CLI, for agents to drive

@@ -6,6 +6,8 @@ import (
 	"strconv"
 	"syscall"
 	"unsafe"
+
+	"golang.org/x/sys/unix"
 )
 
 func openMaster() (*os.File, string, error) {
@@ -34,3 +36,23 @@ func openSlave(name string) (*os.File, error) {
 // hangup does nothing: closing the master hangs the terminal up, which
 // sends its processes SIGHUP.
 func (p *ptyProc) hangup() {}
+
+// PasswordMode reports whether the terminal is in canonical no-echo mode
+// (ICANON set and ECHO cleared), as sudo, ssh, and `read -s` use for hidden
+// password input.
+func (p *ptyProc) PasswordMode() bool {
+	if p == nil || p.master == nil {
+		return false
+	}
+	c, err := p.master.SyscallConn()
+	if err != nil {
+		return false
+	}
+	pw := false
+	_ = c.Control(func(fd uintptr) {
+		if t, err := unix.IoctlGetTermios(int(fd), unix.TCGETS); err == nil {
+			pw = t.Lflag&unix.ICANON != 0 && t.Lflag&unix.ECHO == 0
+		}
+	})
+	return pw
+}

@@ -223,6 +223,9 @@ func (s *pane) start(command []string, env []string) error {
 	s.info.Dir = dir
 	s.info.Shell = name
 	s.info.CommandExit = nil
+	s.info.PromptPhase = proto.PromptNone
+	s.info.LastExit = nil
+	s.info.NoEcho = false
 	s.awaiting = len(command) > 0 && marksExit(shell)
 	s.ended = false
 	s.mu.Unlock()
@@ -259,13 +262,17 @@ func (s *pane) output(p []byte) {
 		return
 	}
 	before := s.info.Status
+	beforePhase := s.info.PromptPhase
+	beforeNoEcho := s.info.NoEcho
+	beforeExit := s.info.LastExit
 	s.osc.scan(p, s.handleOSC, s.fullReset)
 	s.term.Feed(p)
 	s.dirty = true
 	s.info.Activity = now.UnixMilli()
 	s.looked = false
 	s.frameSoon()
-	changed := s.info.Status != before
+	exitChanged := (beforeExit == nil) != (s.info.LastExit == nil) || (beforeExit != nil && s.info.LastExit != nil && *beforeExit != *s.info.LastExit)
+	changed := s.info.Status != before || s.info.PromptPhase != beforePhase || s.info.NoEcho != beforeNoEcho || exitChanged
 	s.mu.Unlock()
 	if changed {
 		s.d.changed()
@@ -367,6 +374,10 @@ func (s *pane) tick(now time.Time) bool {
 	changed := false
 	pg := s.proc.Foreground()
 	s.fgPGID = pg
+	if noEcho := s.proc.PasswordMode(); noEcho != s.info.NoEcho {
+		s.info.NoEcho = noEcho
+		changed = true
+	}
 	proc, agent, runtime := "", "", ""
 	member := 0
 	if pg != 0 && pg != s.shellPID {

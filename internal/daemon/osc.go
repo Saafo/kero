@@ -241,7 +241,22 @@ func (s *pane) handleOSC(body []byte) {
 	case bytes.HasPrefix(body, []byte("133;A")):
 		// A new prompt: what ran is over.
 		s.dropLive()
+		s.info.PromptPhase = proto.PromptDrawing
+	case bytes.HasPrefix(body, []byte("133;P")):
+		s.info.PromptPhase = proto.PromptDrawing
+	case bytes.HasPrefix(body, []byte("133;B")):
+		s.info.PromptPhase = proto.PromptInput
+		if s.proc != nil {
+			s.info.NoEcho = s.proc.PasswordMode()
+		}
+	case bytes.HasPrefix(body, []byte("133;C")):
+		s.info.PromptPhase = proto.PromptRunning
 	case bytes.HasPrefix(body, []byte("133;D")):
+		// Record the interactive command's exit status whenever provided.
+		if n, ok := exitStatus(body[5:]); ok {
+			v := n
+			s.info.LastExit = &v
+		}
 		// A command ended, with its exit status: the first to, of a pane
 		// started with one, is that command (shellArgs).
 		if !s.awaiting {
@@ -255,7 +270,8 @@ func (s *pane) handleOSC(body []byte) {
 		s.awaiting = false
 		s.ended = true
 		if n, ok := exitStatus(body[5:]); ok {
-			s.info.CommandExit = &n
+			v := n
+			s.info.CommandExit = &v
 		}
 		s.wake()
 		s.d.changed()
@@ -286,6 +302,7 @@ func (s *pane) fullReset() {
 	}
 	s.reported = false
 	s.progress = ""
+	s.info.PromptPhase = proto.PromptNone
 }
 
 func (s *pane) applyReport(r proto.Record) {

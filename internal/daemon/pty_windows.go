@@ -372,6 +372,10 @@ func (p *ptyProc) Foreground() int {
 	return foreground(p.pid)
 }
 
+// PasswordMode reports whether the terminal is in canonical no-echo mode;
+// ConPTY does not expose POSIX termios flags.
+func (p *ptyProc) PasswordMode() bool { return false }
+
 // coord packs a COORD, which ConPTY takes by value.
 func coord(cols, rows int) uintptr {
 	return uintptr(uint16(max(1, min(cols, 0x7FFF)))) | uintptr(uint16(max(1, min(rows, 0x7FFF))))<<16

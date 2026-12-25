@@ -202,3 +202,30 @@ func TestReportCall(t *testing.T) {
 		t.Error("took what is no report")
 	}
 }
+
+func TestOSC133PromptPhaseAndLastExit(t *testing.T) {
+	s := testPane(t)
+	s.output([]byte("\x1b]133;A;cl=line;redraw=1\x07"))
+	if s.info.PromptPhase != proto.PromptDrawing {
+		t.Fatalf("after 133;A: PromptPhase = %q, want %q", s.info.PromptPhase, proto.PromptDrawing)
+	}
+	s.output([]byte("\x1b]133;B\x07"))
+	if s.info.PromptPhase != proto.PromptInput {
+		t.Fatalf("after 133;B: PromptPhase = %q, want %q", s.info.PromptPhase, proto.PromptInput)
+	}
+	s.output([]byte("\x1b]133;C\x07"))
+	if s.info.PromptPhase != proto.PromptRunning {
+		t.Fatalf("after 133;C: PromptPhase = %q, want %q", s.info.PromptPhase, proto.PromptRunning)
+	}
+	s.output([]byte("\x1b]133;D;2\x07\x1b]133;A\x07\x1b]133;B\x07"))
+	if s.info.LastExit == nil || *s.info.LastExit != 2 {
+		t.Fatalf("LastExit = %v, want 2", s.info.LastExit)
+	}
+	if s.info.PromptPhase != proto.PromptInput {
+		t.Fatalf("after second prompt: PromptPhase = %q, want %q", s.info.PromptPhase, proto.PromptInput)
+	}
+	s.output([]byte("\x1bc"))
+	if s.info.PromptPhase != proto.PromptNone {
+		t.Fatalf("after RIS: PromptPhase = %q, want empty", s.info.PromptPhase)
+	}
+}

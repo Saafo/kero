@@ -215,7 +215,24 @@ type Pane struct {
 	// Turn is where the pane's agent last started working: a snapshot of
 	// its worktree, which its changes since are of.
 	Turn *Turn `json:"turn,omitempty"`
+	// PromptPhase is the shell's OSC 133 prompt stage (PromptDrawing,
+	// PromptInput, PromptRunning), "" when unknown.
+	PromptPhase string `json:"promptPhase,omitempty"`
+	// LastExit is the exit code of the last interactive command (OSC 133;D),
+	// nil before any interactive command has reported one.
+	LastExit *int `json:"lastExit,omitempty"`
+	// NoEcho is true while the PTY has terminal echo disabled (e.g. password
+	// prompts), so Modern Input stays hidden.
+	NoEcho bool `json:"noEcho,omitempty"`
 }
+
+// PromptPhase values reported on Pane from OSC 133 markers.
+const (
+	PromptNone    = ""
+	PromptDrawing = "prompt"
+	PromptInput   = "input"
+	PromptRunning = "running"
+)
 
 // GitInfo is a git worktree's branch and changes, as kerod last found
 // them. kerod replaces it whole, never changing one it sent.
@@ -970,5 +987,27 @@ type (
 		OldPath string `json:"oldPath,omitempty"`
 		Hash    string `json:"hash"`
 		Text    string `json:"text"`
+	}
+	// CompleteParams asks kerod's shared shell completion worker for
+	// candidates for Line at Cursor (byte offset) in Dir.
+	CompleteParams struct {
+		Dir    string `json:"dir,omitempty"`
+		Line   string `json:"line"`
+		Cursor int    `json:"cursor"`
+	}
+	// CompletionItem is one completion candidate.
+	CompletionItem struct {
+		Value   string `json:"value"`
+		Display string `json:"display,omitempty"`
+		Detail  string `json:"detail,omitempty"`
+		Group   string `json:"group,omitempty"`
+		Kind    string `json:"kind,omitempty"`
+	}
+	// CompleteResult is the answer to "complete".
+	CompleteResult struct {
+		ReplaceStart int              `json:"replaceStart"`
+		ReplaceEnd   int              `json:"replaceEnd"`
+		Items        []CompletionItem `json:"items,omitempty"`
+		Ready        bool             `json:"ready"`
 	}
 )

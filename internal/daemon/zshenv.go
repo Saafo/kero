@@ -52,7 +52,12 @@ const zshIntegration = `if [[ -n $KERO_ZDOTDIR ]]; then ZDOTDIR=$KERO_ZDOTDIR; e
 [[ -o interactive ]] || return 0
 typeset -gi __p9k_force_term_shell_integration=1
 __kero_mark_prompt() {
+  local __kero_ec=$?
   emulate -L zsh
+  if (( ${__kero_ran:-0} )); then
+    __kero_ran=0
+    builtin print -n $'\e]133;D;'$__kero_ec$'\a'
+  fi
   [[ -o promptpercent ]] || return 0
   local start=$'%{\e]133;A;cl=line;redraw=1\a%}' input=$'%{\e]133;B\a%}'
   local continuation=$'%{\e]133;P;k=s\a%}'
@@ -60,6 +65,7 @@ __kero_mark_prompt() {
   [[ $PS2 == *$'\e]133;'* ]] || PS2=$continuation$PS2$input
 }
 __kero_command_start() {
+  __kero_ran=1
   builtin print -n $'\e]133;C\a'
 }
 __kero_install_marks() {

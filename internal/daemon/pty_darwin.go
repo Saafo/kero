@@ -6,6 +6,8 @@ import (
 	"os"
 	"syscall"
 	"unsafe"
+
+	"golang.org/x/sys/unix"
 )
 
 // The ioctls of grantpt, unlockpt and ptsname on macOS (sys/ttycom.h).
@@ -69,4 +71,25 @@ func (p *ptyProc) hangup() {
 		syscall.Kill(-pg, syscall.SIGHUP)
 	}
 	syscall.Kill(-p.cmd.Process.Pid, syscall.SIGHUP)
+}
+
+// PasswordMode reports whether the terminal is in canonical no-echo mode
+// (ICANON set and ECHO cleared), as sudo, ssh, and `read -s` use for hidden
+// password input. Interactive line editors like ZLE clear both ICANON and
+// ECHO while waiting at a prompt, so requiring ICANON avoids false positives.
+func (p *ptyProc) PasswordMode() bool {
+	if p == nil || p.master == nil {
+		return false
+	}
+	c, err := p.master.SyscallConn()
+	if err != nil {
+		return false
+	}
+	pw := false
+	_ = c.Control(func(fd uintptr) {
+		if t, err := unix.IoctlGetTermios(int(fd), unix.TIOCGETA); err == nil {
+			pw = t.Lflag&unix.ICANON != 0 && t.Lflag&unix.ECHO == 0
+		}
+	})
+	return pw
 }
