@@ -870,6 +870,33 @@ func (a *App) handleComposerCtrlKey(p *proto.Pane, st *composerPaneState, k ui.T
 	return false
 }
 
+// vimRuneFromKey maps an InputKeyDown event to the Vim Normal command rune.
+// Because TextAreaBase is ReadOnly(true) in Normal mode, real macOS/Linux/
+// Windows hosts disable text input (no InputText events arrive), so Normal
+// mode must decode InputKeyDown directly.
+func vimRuneFromKey(key ui.Key, mods ui.Modifiers) (rune, bool) {
+	if mods&(ui.Cmd|ui.Ctrl|ui.Alt) != 0 {
+		return 0, false
+	}
+	shift := mods&ui.Shift != 0
+	switch {
+	case key >= ui.KeyA && key <= ui.KeyZ:
+		if shift {
+			return 'A' + rune(key-ui.KeyA), true
+		}
+		return 'a' + rune(key-ui.KeyA), true
+	case key == ui.Key0 && !shift:
+		return '0', true
+	case key == ui.Key4 && shift:
+		return '$', true
+	case key == ui.Key6 && shift:
+		return '^', true
+	case key == ui.KeyBackspace && !shift:
+		return 'h', true
+	}
+	return 0, false
+}
+
 func (a *App) handleComposerVimInput(p *proto.Pane, st *composerPaneState, ev ui.InputEvent) {
 	if !st.vim.normal {
 		return
@@ -887,21 +914,27 @@ func (a *App) handleComposerVimInput(p *proto.Pane, st *composerPaneState, ev ui
 			st.vim.pending = 0
 			return
 		}
-		if ev.Key == ui.KeyEnter && ev.Mods == 0 {
-			cmd := st.draft
-			st.draft = ""
-			st.wantCaret = 0
-			a.submitComposer(p, st, cmd)
-			return
-		}
 		if ev.Mods == ui.Ctrl && ev.Key == ui.KeyR {
 			res := st.vim.handleNormalKey(st.draft, st.caret, 'r', true)
+			a.applyVimResult(st, res)
+			return
+		}
+		if ch, ok := vimRuneFromKey(ev.Key, ev.Mods); ok {
+			st.vim.lastKeyRune = ch
+			res := st.vim.handleNormalKey(st.draft, st.caret, ch, false)
 			a.applyVimResult(st, res)
 			return
 		}
 	case ui.InputText:
 		if ev.Text == "" {
 			return
+		}
+		if st.vim.lastKeyRune != 0 {
+			dup := string(st.vim.lastKeyRune)
+			st.vim.lastKeyRune = 0
+			if ev.Text == dup {
+				return
+			}
 		}
 		for _, ch := range ev.Text {
 			res := st.vim.handleNormalKey(st.draft, st.caret, ch, false)

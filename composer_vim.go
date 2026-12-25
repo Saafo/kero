@@ -7,11 +7,12 @@ import (
 
 // vimState holds per-pane Vim editing state for Modern Input.
 type vimState struct {
-	normal  bool
-	pending rune // pending operator: 'd', 'c', 'y', 'g'
-	yank    string
-	undo    []vimSnap
-	redo    []vimSnap
+	normal      bool
+	pending     rune // pending operator: 'd', 'c', 'y', 'g'
+	lastKeyRune rune // dedup guard if both InputKeyDown and InputText fire for one key
+	yank        string
+	undo        []vimSnap
+	redo        []vimSnap
 }
 
 type vimSnap struct {

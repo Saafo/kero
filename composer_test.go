@@ -330,21 +330,53 @@ func TestComposerVisibilitySubmitAndPureVimUI(t *testing.T) {
 		t.Fatal("expected Normal-mode prompt glyph ❮")
 	}
 
-	// Normal mode 'x' deletes character under caret without leaking 'x' into text.
-	tt.Type("x")
+	// Normal mode 'x' via InputKeyDown (as real macOS sends while ReadOnly=true)
+	// deletes character under caret without leaking 'x' into text.
+	tt.Key(0, ui.KeyX)
 	tt.Frame()
 	if st.draft != "echo h" {
-		t.Fatalf("after Vim x: draft = %q, want %q", st.draft, "echo h")
+		t.Fatalf("after Vim KeyX: draft = %q, want %q", st.draft, "echo h")
 	}
 
-	// Enter submits from Normal mode and resets to Insert mode.
+	// 'i' via InputKeyDown returns from Normal mode back to Insert mode.
+	tt.Key(0, ui.KeyI)
+	tt.Frame()
+	if st.vim.normal {
+		t.Fatal("expected Vim KeyI to return to Insert mode")
+	}
+	if _, ok := tt.Find("❯"); !ok {
+		t.Fatal("expected Insert-mode prompt glyph ❯ after KeyI")
+	}
+
+	// Esc back to Normal, then 'a' via InputKeyDown returns to Insert mode after caret.
+	tt.Key(0, ui.KeyEscape)
+	tt.Frame()
+	if !st.vim.normal {
+		t.Fatal("expected Normal mode after second Esc")
+	}
+	tt.Key(0, ui.KeyA)
+	tt.Frame()
+	if st.vim.normal {
+		t.Fatal("expected Vim KeyA to return to Insert mode")
+	}
+	tt.Type("i")
+	tt.Frame()
+	if st.draft != "echo hi" {
+		t.Fatalf("after KeyA + 'i': draft = %q, want %q", st.draft, "echo hi")
+	}
+
+	// Esc back to Normal, delete 'i' with KeyX, then Enter submits ONCE from Normal mode.
+	tt.Key(0, ui.KeyEscape)
+	tt.Frame()
+	tt.Key(0, ui.KeyX)
+	tt.Frame()
 	tt.Key(0, ui.KeyEnter)
 	tt.Frame()
 	if st.draft != "" || st.vim.normal {
 		t.Fatalf("after Enter: draft=%q vimNormal=%v", st.draft, st.vim.normal)
 	}
-	if !strings.Contains(conn.String(), "echo h") || !strings.Contains(conn.String(), "\r") {
-		t.Fatalf("terminal did not receive submitted command: %q", conn.String())
+	if got := strings.Count(conn.String(), "echo h"); got != 1 {
+		t.Fatalf("terminal should receive submitted command exactly once, got %d in %q", got, conn.String())
 	}
 
 	// Running a foreground program or NoEcho hides the composer cleanly.
