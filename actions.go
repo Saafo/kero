@@ -121,6 +121,8 @@ func (a *App) run(id string, args map[string]string) {
 		a.zoom(0, true)
 	case "theme.toggle":
 		a.toggleDark()
+	case "modernInput.toggle":
+		a.toggleModernInput()
 	case quickAction:
 		a.toggleQuick()
 	}
@@ -247,6 +249,7 @@ var actionTitles = map[string]func() string{
 	"text.smaller":        locales.ActionSmaller,
 	"text.reset":          locales.ActionActualSize,
 	"theme.toggle":        locales.ActionToggleDarkMode,
+	"modernInput.toggle":  locales.ActionModernInput,
 	quickAction:           locales.ActionQuickTerminal,
 }
 
@@ -298,7 +301,7 @@ func (a *App) menu() *mygo.Menu {
 			{Label: locales.MenuQuit(), Accelerator: quitKeys, ToolTip: locales.MenuQuitTip(), Click: func(*mygo.MenuItem, *mygo.Window) { a.quit() }},
 			a.item("app.quitAll")}}
 	}
-	view := append(a.items("View", []string{"sidebar.toggle", "rightSidebar.toggle", "changes.toggle", "files.toggle"}, []string{"text.bigger", "text.smaller", "text.reset"}, []string{"theme.toggle"}, []string{quickAction}),
+	view := append(a.items("View", []string{"sidebar.toggle", "rightSidebar.toggle", "changes.toggle", "files.toggle"}, []string{"text.bigger", "text.smaller", "text.reset"}, []string{"theme.toggle", "modernInput.toggle"}, []string{quickAction}),
 		mygo.Separator(), &mygo.MenuItem{Role: mygo.RoleToggleFullScreen}, &mygo.MenuItem{Role: mygo.RoleToggleDevTools})
 	return mygo.NewMenu([]*mygo.MenuItem{
 		kero,

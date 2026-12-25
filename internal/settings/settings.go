@@ -84,6 +84,18 @@ type Settings struct {
 	// in megabytes; 0 for no limit.
 	ImageLimit int `json:"imageLimit"`
 
+	// Modern Input
+	ModernInput             bool   `json:"modernInput"`
+	ModernInputVim          bool   `json:"modernInputVim"`
+	ModernInputAcceptKey    string `json:"modernInputAcceptKey"` // "right" or "tab"
+	ModernInputAI           bool   `json:"modernInputAI"`
+	ModernInputAIEndpoint   string `json:"modernInputAIEndpoint"`
+	ModernInputAIKey        string `json:"modernInputAIKey"`
+	ModernInputAIModel      string `json:"modernInputAIModel"`
+	ModernInputAIFormat     string `json:"modernInputAIFormat"`    // "openai-responses", "openai", or "anthropic"
+	ModernInputAIReasoning  string `json:"modernInputAIReasoning"` // "off", "minimal", "low", "medium"
+	ModernInputAISendOutput bool   `json:"modernInputAISendOutput"`
+
 	// Notifications
 	NotifyWaiting bool      `json:"notifyWaiting"` // a session needs you
 	NotifyDone    bool      `json:"notifyDone"`    // an agent finished
@@ -187,9 +199,13 @@ func Default() Settings {
 		RightClick:      "menu",
 		ScrollPrecision: 1,
 		ScrollDiscrete:  3,
-		Scrollback:      4,
-		ImageLimit:      64,
-		NotifyWaiting:   true,
+		Scrollback:              4,
+		ImageLimit:              64,
+		ModernInputAcceptKey:    "right",
+		ModernInputAIFormat:     "openai-responses",
+		ModernInputAIReasoning:  "off",
+		ModernInputAISendOutput: true,
+		NotifyWaiting:           true,
 		NotifyDone:      true,
 		NotifyFailed:    true,
 		DockBadge:       DockBadgeWaiting,
@@ -582,6 +598,9 @@ func (s *Settings) normalize() {
 	oneOf(&s.RightClick, d.RightClick, "menu", "paste", "copyOrPaste")
 	oneOf(&s.DiffLayout, d.DiffLayout, "auto", "unified", "split")
 	oneOf(&s.WorktreeBase, d.WorktreeBase, "default", "current")
+	oneOf(&s.ModernInputAcceptKey, d.ModernInputAcceptKey, "right", "tab")
+	oneOf(&s.ModernInputAIFormat, d.ModernInputAIFormat, "openai-responses", "openai", "anthropic")
+	oneOf(&s.ModernInputAIReasoning, d.ModernInputAIReasoning, "off", "minimal", "low", "medium")
 	oneOf(&s.AppIcon, d.AppIcon, AppIcons...)
 	if !slices.Contains(DockBadgeModes, s.DockBadge) {
 		s.DockBadge = d.DockBadge

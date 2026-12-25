@@ -6713,3 +6713,349 @@ func SetImageLimitDetail() string { return In(i18n.Locale()).SetImageLimitDetail
 func (msgs Messages) SetImageLimitDetail() string {
 	return Catalog.Format(msgs.locale, "setImageLimitDetail", nil)
 }
+
+// ActionModernInput says "Modern Input"
+// in the language the app shows.
+func ActionModernInput() string { return In(i18n.Locale()).ActionModernInput() }
+
+// ActionModernInput says "Modern Input"
+// in the language of msgs.
+func (msgs Messages) ActionModernInput() string {
+	return Catalog.Format(msgs.locale, "actionModernInput", nil)
+}
+
+// SetModernInputGroup says "Modern Input"
+// in the language the app shows.
+func SetModernInputGroup() string { return In(i18n.Locale()).SetModernInputGroup() }
+
+// SetModernInputGroup says "Modern Input"
+// in the language of msgs.
+func (msgs Messages) SetModernInputGroup() string {
+	return Catalog.Format(msgs.locale, "setModernInputGroup", nil)
+}
+
+// SetModernInputGroupDetail says "A native multiline editor docked under local zsh prompts, hiding automatically for interactive programs."
+// in the language the app shows.
+func SetModernInputGroupDetail() string { return In(i18n.Locale()).SetModernInputGroupDetail() }
+
+// SetModernInputGroupDetail says "A native multiline editor docked under local zsh prompts, hiding automatically for interactive programs."
+// in the language of msgs.
+func (msgs Messages) SetModernInputGroupDetail() string {
+	return Catalog.Format(msgs.locale, "setModernInputGroupDetail", nil)
+}
+
+// SetModernInput says "Modern Input"
+// in the language the app shows.
+func SetModernInput() string { return In(i18n.Locale()).SetModernInput() }
+
+// SetModernInput says "Modern Input"
+// in the language of msgs.
+func (msgs Messages) SetModernInput() string {
+	return Catalog.Format(msgs.locale, "setModernInput", nil)
+}
+
+// SetModernInputDetail says "Edit shell commands in a multiline input bar with history, completion, and native macOS shortcuts."
+// in the language the app shows.
+func SetModernInputDetail() string { return In(i18n.Locale()).SetModernInputDetail() }
+
+// SetModernInputDetail says "Edit shell commands in a multiline input bar with history, completion, and native macOS shortcuts."
+// in the language of msgs.
+func (msgs Messages) SetModernInputDetail() string {
+	return Catalog.Format(msgs.locale, "setModernInputDetail", nil)
+}
+
+// SetModernInputVim says "Vim Mode"
+// in the language the app shows.
+func SetModernInputVim() string { return In(i18n.Locale()).SetModernInputVim() }
+
+// SetModernInputVim says "Vim Mode"
+// in the language of msgs.
+func (msgs Messages) SetModernInputVim() string {
+	return Catalog.Format(msgs.locale, "setModernInputVim", nil)
+}
+
+// SetModernInputVimDetail says "Press Esc for Normal mode (left-pointing prompt arrow and block caret)."
+// in the language the app shows.
+func SetModernInputVimDetail() string { return In(i18n.Locale()).SetModernInputVimDetail() }
+
+// SetModernInputVimDetail says "Press Esc for Normal mode (left-pointing prompt arrow and block caret)."
+// in the language of msgs.
+func (msgs Messages) SetModernInputVimDetail() string {
+	return Catalog.Format(msgs.locale, "setModernInputVimDetail", nil)
+}
+
+// SetModernInputAI says "AI Command Suggestions"
+// in the language the app shows.
+func SetModernInputAI() string { return In(i18n.Locale()).SetModernInputAI() }
+
+// SetModernInputAI says "AI Command Suggestions"
+// in the language of msgs.
+func (msgs Messages) SetModernInputAI() string {
+	return Catalog.Format(msgs.locale, "setModernInputAI", nil)
+}
+
+// SetModernInputAIDetail says "Suggest commands on empty prompts, while typing, and in # natural-language mode."
+// in the language the app shows.
+func SetModernInputAIDetail() string { return In(i18n.Locale()).SetModernInputAIDetail() }
+
+// SetModernInputAIDetail says "Suggest commands on empty prompts, while typing, and in # natural-language mode."
+// in the language of msgs.
+func (msgs Messages) SetModernInputAIDetail() string {
+	return Catalog.Format(msgs.locale, "setModernInputAIDetail", nil)
+}
+
+// SetModernInputAIEndpoint says "Endpoint"
+// in the language the app shows.
+func SetModernInputAIEndpoint() string { return In(i18n.Locale()).SetModernInputAIEndpoint() }
+
+// SetModernInputAIEndpoint says "Endpoint"
+// in the language of msgs.
+func (msgs Messages) SetModernInputAIEndpoint() string {
+	return Catalog.Format(msgs.locale, "setModernInputAIEndpoint", nil)
+}
+
+// SetModernInputAIEndpointDetail says "Base URL of an OpenAI Responses, OpenAI Chat Completions, or Anthropic Messages compatible provider."
+// in the language the app shows.
+func SetModernInputAIEndpointDetail() string {
+	return In(i18n.Locale()).SetModernInputAIEndpointDetail()
+}
+
+// SetModernInputAIEndpointDetail says "Base URL of an OpenAI Responses, OpenAI Chat Completions, or Anthropic Messages compatible provider."
+// in the language of msgs.
+func (msgs Messages) SetModernInputAIEndpointDetail() string {
+	return Catalog.Format(msgs.locale, "setModernInputAIEndpointDetail", nil)
+}
+
+// SetModernInputAIKey says "API Key"
+// in the language the app shows.
+func SetModernInputAIKey() string { return In(i18n.Locale()).SetModernInputAIKey() }
+
+// SetModernInputAIKey says "API Key"
+// in the language of msgs.
+func (msgs Messages) SetModernInputAIKey() string {
+	return Catalog.Format(msgs.locale, "setModernInputAIKey", nil)
+}
+
+// SetModernInputAIKeyDetail says "A key or an environment variable name such as $OPENAI_API_KEY."
+// in the language the app shows.
+func SetModernInputAIKeyDetail() string { return In(i18n.Locale()).SetModernInputAIKeyDetail() }
+
+// SetModernInputAIKeyDetail says "A key or an environment variable name such as $OPENAI_API_KEY."
+// in the language of msgs.
+func (msgs Messages) SetModernInputAIKeyDetail() string {
+	return Catalog.Format(msgs.locale, "setModernInputAIKeyDetail", nil)
+}
+
+// SetModernInputAIModel says "Model"
+// in the language the app shows.
+func SetModernInputAIModel() string { return In(i18n.Locale()).SetModernInputAIModel() }
+
+// SetModernInputAIModel says "Model"
+// in the language of msgs.
+func (msgs Messages) SetModernInputAIModel() string {
+	return Catalog.Format(msgs.locale, "setModernInputAIModel", nil)
+}
+
+// SetModernInputAIModelDetail says "Prefer a fast model so suggestions appear under a second."
+// in the language the app shows.
+func SetModernInputAIModelDetail() string { return In(i18n.Locale()).SetModernInputAIModelDetail() }
+
+// SetModernInputAIModelDetail says "Prefer a fast model so suggestions appear under a second."
+// in the language of msgs.
+func (msgs Messages) SetModernInputAIModelDetail() string {
+	return Catalog.Format(msgs.locale, "setModernInputAIModelDetail", nil)
+}
+
+// SetModernInputAIFormat says "Message Format"
+// in the language the app shows.
+func SetModernInputAIFormat() string { return In(i18n.Locale()).SetModernInputAIFormat() }
+
+// SetModernInputAIFormat says "Message Format"
+// in the language of msgs.
+func (msgs Messages) SetModernInputAIFormat() string {
+	return Catalog.Format(msgs.locale, "setModernInputAIFormat", nil)
+}
+
+// SetModernInputAIReasoning says "Reasoning Effort"
+// in the language the app shows.
+func SetModernInputAIReasoning() string { return In(i18n.Locale()).SetModernInputAIReasoning() }
+
+// SetModernInputAIReasoning says "Reasoning Effort"
+// in the language of msgs.
+func (msgs Messages) SetModernInputAIReasoning() string {
+	return Catalog.Format(msgs.locale, "setModernInputAIReasoning", nil)
+}
+
+// SetModernInputAIReasoningDetail says "Keep Off or Minimal for fast suggestions."
+// in the language the app shows.
+func SetModernInputAIReasoningDetail() string {
+	return In(i18n.Locale()).SetModernInputAIReasoningDetail()
+}
+
+// SetModernInputAIReasoningDetail says "Keep Off or Minimal for fast suggestions."
+// in the language of msgs.
+func (msgs Messages) SetModernInputAIReasoningDetail() string {
+	return Catalog.Format(msgs.locale, "setModernInputAIReasoningDetail", nil)
+}
+
+// SetModernInputAISendOutput says "Include Recent Output"
+// in the language the app shows.
+func SetModernInputAISendOutput() string { return In(i18n.Locale()).SetModernInputAISendOutput() }
+
+// SetModernInputAISendOutput says "Include Recent Output"
+// in the language of msgs.
+func (msgs Messages) SetModernInputAISendOutput() string {
+	return Catalog.Format(msgs.locale, "setModernInputAISendOutput", nil)
+}
+
+// SetModernInputAISendOutputDetail says "Send the last 15 lines of terminal output (with secrets redacted) to improve suggestions."
+// in the language the app shows.
+func SetModernInputAISendOutputDetail() string {
+	return In(i18n.Locale()).SetModernInputAISendOutputDetail()
+}
+
+// SetModernInputAISendOutputDetail says "Send the last 15 lines of terminal output (with secrets redacted) to improve suggestions."
+// in the language of msgs.
+func (msgs Messages) SetModernInputAISendOutputDetail() string {
+	return Catalog.Format(msgs.locale, "setModernInputAISendOutputDetail", nil)
+}
+
+// CompGroupBranch says "Branches"
+// in the language the app shows.
+func CompGroupBranch() string { return In(i18n.Locale()).CompGroupBranch() }
+
+// CompGroupBranch says "Branches"
+// in the language of msgs.
+func (msgs Messages) CompGroupBranch() string {
+	return Catalog.Format(msgs.locale, "compGroupBranch", nil)
+}
+
+// CompGroupOption says "Options"
+// in the language the app shows.
+func CompGroupOption() string { return In(i18n.Locale()).CompGroupOption() }
+
+// CompGroupOption says "Options"
+// in the language of msgs.
+func (msgs Messages) CompGroupOption() string {
+	return Catalog.Format(msgs.locale, "compGroupOption", nil)
+}
+
+// CompGroupFile says "Files"
+// in the language the app shows.
+func CompGroupFile() string { return In(i18n.Locale()).CompGroupFile() }
+
+// CompGroupFile says "Files"
+// in the language of msgs.
+func (msgs Messages) CompGroupFile() string {
+	return Catalog.Format(msgs.locale, "compGroupFile", nil)
+}
+
+// CompGroupCommand says "Commands"
+// in the language the app shows.
+func CompGroupCommand() string { return In(i18n.Locale()).CompGroupCommand() }
+
+// CompGroupCommand says "Commands"
+// in the language of msgs.
+func (msgs Messages) CompGroupCommand() string {
+	return Catalog.Format(msgs.locale, "compGroupCommand", nil)
+}
+
+// CompGroupHistory says "History"
+// in the language the app shows.
+func CompGroupHistory() string { return In(i18n.Locale()).CompGroupHistory() }
+
+// CompGroupHistory says "History"
+// in the language of msgs.
+func (msgs Messages) CompGroupHistory() string {
+	return Catalog.Format(msgs.locale, "compGroupHistory", nil)
+}
+
+// CompKindDir says "folder"
+// in the language the app shows.
+func CompKindDir() string { return In(i18n.Locale()).CompKindDir() }
+
+// CompKindDir says "folder"
+// in the language of msgs.
+func (msgs Messages) CompKindDir() string {
+	return Catalog.Format(msgs.locale, "compKindDir", nil)
+}
+
+// CompKindFile says "file"
+// in the language the app shows.
+func CompKindFile() string { return In(i18n.Locale()).CompKindFile() }
+
+// CompKindFile says "file"
+// in the language of msgs.
+func (msgs Messages) CompKindFile() string {
+	return Catalog.Format(msgs.locale, "compKindFile", nil)
+}
+
+// CompKindCommand says "command"
+// in the language the app shows.
+func CompKindCommand() string { return In(i18n.Locale()).CompKindCommand() }
+
+// CompKindCommand says "command"
+// in the language of msgs.
+func (msgs Messages) CompKindCommand() string {
+	return Catalog.Format(msgs.locale, "compKindCommand", nil)
+}
+
+// CompKindHistory says "history"
+// in the language the app shows.
+func CompKindHistory() string { return In(i18n.Locale()).CompKindHistory() }
+
+// CompKindHistory says "history"
+// in the language of msgs.
+func (msgs Messages) CompKindHistory() string {
+	return Catalog.Format(msgs.locale, "compKindHistory", nil)
+}
+
+// CompKindBranch says "branch"
+// in the language the app shows.
+func CompKindBranch() string { return In(i18n.Locale()).CompKindBranch() }
+
+// CompKindBranch says "branch"
+// in the language of msgs.
+func (msgs Messages) CompKindBranch() string {
+	return Catalog.Format(msgs.locale, "compKindBranch", nil)
+}
+
+// ComposerNLPlaceholder says "Describe the command you want to run"
+// in the language the app shows.
+func ComposerNLPlaceholder() string { return In(i18n.Locale()).ComposerNLPlaceholder() }
+
+// ComposerNLPlaceholder says "Describe the command you want to run"
+// in the language of msgs.
+func (msgs Messages) ComposerNLPlaceholder() string {
+	return Catalog.Format(msgs.locale, "composerNLPlaceholder", nil)
+}
+
+// ComposerAcceptRight says "Accept with Right Arrow"
+// in the language the app shows.
+func ComposerAcceptRight() string { return In(i18n.Locale()).ComposerAcceptRight() }
+
+// ComposerAcceptRight says "Accept with Right Arrow"
+// in the language of msgs.
+func (msgs Messages) ComposerAcceptRight() string {
+	return Catalog.Format(msgs.locale, "composerAcceptRight", nil)
+}
+
+// ComposerAcceptTab says "Accept with Tab"
+// in the language the app shows.
+func ComposerAcceptTab() string { return In(i18n.Locale()).ComposerAcceptTab() }
+
+// ComposerAcceptTab says "Accept with Tab"
+// in the language of msgs.
+func (msgs Messages) ComposerAcceptTab() string {
+	return Catalog.Format(msgs.locale, "composerAcceptTab", nil)
+}
+
+// ComposerAISelectGroup says "Suggested Commands"
+// in the language the app shows.
+func ComposerAISelectGroup() string { return In(i18n.Locale()).ComposerAISelectGroup() }
+
+// ComposerAISelectGroup says "Suggested Commands"
+// in the language of msgs.
+func (msgs Messages) ComposerAISelectGroup() string {
+	return Catalog.Format(msgs.locale, "composerAISelectGroup", nil)
+}

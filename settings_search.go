@@ -70,6 +70,9 @@ func settingsIndex() []searchEntry {
 		{"shell", locales.SetShell(), "command fish zsh bash login"},
 		{"shell", locales.SetScrollback(), "scrollback-limit history buffer lines memory"},
 		{"shell", locales.SetImageLimit(), "image-storage-limit image-limit kitty graphics images pictures memory"},
+		{"shell", locales.SetModernInput(), "modern-input composer multiline warp iterm vim ai ghost suggestion 现代输入框"},
+		{"shell", locales.SetModernInputVim(), "modern-input-vim vim normal insert mode esc"},
+		{"shell", locales.SetModernInputAI(), "modern-input-ai ghost suggestion provider endpoint model reasoning magpie"},
 		{"shell", locales.SetEnvironment(), "env variables path"},
 
 		{"browser", locales.SetBlockAds(), "browser-block-ads browser-filter-list ad blocker adblock trackers filter lists easylist easyprivacy peter lowe fanboy cookie annoyances social china privacy web"},

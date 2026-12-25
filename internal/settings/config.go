@@ -307,6 +307,16 @@ var keys = []key{
 		}},
 
 	stringKey("command", "the shell of new panes: empty for your login shell", func(s *Settings) *string { return &s.Shell }),
+	boolKey("modern-input", "show a modern multiline input editor at local zsh prompts", func(s *Settings) *bool { return &s.ModernInput }),
+	boolKey("modern-input-vim", "enable Vim normal/insert mode in Modern Input (Esc toggles Normal mode)", func(s *Settings) *bool { return &s.ModernInputVim }),
+	choiceKey("modern-input-accept-key", "key that accepts inline ghost suggestions in Modern Input", func(s *Settings) *string { return &s.ModernInputAcceptKey }, "right", "tab"),
+	boolKey("modern-input-ai", "suggest the next shell command as ghost text when Modern Input is empty", func(s *Settings) *bool { return &s.ModernInputAI }),
+	stringKey("modern-input-ai-endpoint", "base URL of the AI provider for Modern Input suggestions", func(s *Settings) *string { return &s.ModernInputAIEndpoint }),
+	stringKey("modern-input-ai-key", "API key or $ENV_VAR name for Modern Input AI suggestions", func(s *Settings) *string { return &s.ModernInputAIKey }),
+	stringKey("modern-input-ai-model", "model name for Modern Input AI suggestions", func(s *Settings) *string { return &s.ModernInputAIModel }),
+	choiceKey("modern-input-ai-format", "wire protocol of the Modern Input AI endpoint", func(s *Settings) *string { return &s.ModernInputAIFormat }, "openai-responses", "openai", "anthropic"),
+	choiceKey("modern-input-ai-reasoning", "reasoning effort sent to reasoning models for Modern Input AI suggestions", func(s *Settings) *string { return &s.ModernInputAIReasoning }, "off", "minimal", "low", "medium"),
+	boolKey("modern-input-ai-send-output", "include recent redacted terminal output in Modern Input AI suggestion context", func(s *Settings) *bool { return &s.ModernInputAISendOutput }),
 	{name: "env", doc: "added to every pane's environment, as NAME=value; repeat it", list: true,
 		get: func(s *Settings) []string { return slices.Clone(s.Env) },
 		set: func(s *Settings, v []string) error {

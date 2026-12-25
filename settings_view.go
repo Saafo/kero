@@ -1310,6 +1310,54 @@ func (a *App) shellPage(c *ui.Context, pal *palette) {
 			}
 		})
 	})
+	settingsGroup(c, pal, locales.SetModernInputGroup(), locales.SetModernInputGroupDetail(), func() {
+		settingRow(c, pal, locales.SetModernInput(), locales.SetModernInputDetail(), func() {
+			toggle(c.Key("modern-input"), &s.ModernInput, pal)
+		})
+		if s.ModernInput {
+			settingRow(c, pal, locales.SetModernInputVim(), locales.SetModernInputVimDetail(), func() {
+				toggle(c.Key("modern-input-vim"), &s.ModernInputVim, pal)
+			})
+			settingRow(c, pal, locales.SetModernInputAI(), locales.SetModernInputAIDetail(), func() {
+				toggle(c.Key("modern-input-ai"), &s.ModernInputAI, pal)
+			})
+			if s.ModernInputAI {
+				settingRow(c, pal, locales.SetModernInputAIEndpoint(), locales.SetModernInputAIEndpointDetail(), func() {
+					textField(c, "mi-ai-ep", &s.ModernInputAIEndpoint, "http://127.0.0.1:8080/v1", 240, pal).Font("monospace")
+				})
+				settingRow(c, pal, locales.SetModernInputAIKey(), locales.SetModernInputAIKeyDetail(), func() {
+					textField(c, "mi-ai-key", &s.ModernInputAIKey, "$OPENAI_API_KEY", 240, pal).Font("monospace")
+				})
+				settingRow(c, pal, locales.SetModernInputAIModel(), locales.SetModernInputAIModelDetail(), func() {
+					modelPH := "gpt-5.4-nano"
+					if s.ModernInputAIFormat == "anthropic" {
+						modelPH = "claude-haiku-4-5"
+					}
+					textField(c, "mi-ai-model", &s.ModernInputAIModel, modelPH, 220, pal).Font("monospace")
+				})
+				settingRow(c, pal, locales.SetModernInputAIFormat(), "", func() {
+					popup(c, "mi-ai-fmt", &s.ModernInputAIFormat, []string{"openai-responses", "openai", "anthropic"}, func(v string) string {
+						switch v {
+						case "anthropic":
+							return "Anthropic Messages"
+						case "openai":
+							return "OpenAI Chat Completions"
+						default:
+							return "OpenAI Responses"
+						}
+					}, 220, pal)
+				})
+				settingRow(c, pal, locales.SetModernInputAIReasoning(), locales.SetModernInputAIReasoningDetail(), func() {
+					popup(c, "mi-ai-rsn", &s.ModernInputAIReasoning, []string{"off", "minimal", "low", "medium"}, func(v string) string {
+						return strings.ToUpper(v[:1]) + v[1:]
+					}, 130, pal)
+				})
+				settingRow(c, pal, locales.SetModernInputAISendOutput(), locales.SetModernInputAISendOutputDetail(), func() {
+					toggle(c.Key("mi-ai-out"), &s.ModernInputAISendOutput, pal)
+				})
+			}
+		}
+	})
 }
 
 func (a *App) notificationsPage(c *ui.Context, pal *palette) {

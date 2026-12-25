@@ -2,6 +2,7 @@ package main
 
 import (
 	"math"
+	"runtime"
 	"time"
 
 	"github.com/egoist/mygo/plugins/terminal"
@@ -82,6 +83,12 @@ func (a *App) setFocus(s *proto.Session, pane string) {
 // it: a pane that goes away takes the keyboard with it (#390).
 func (a *App) focusPane(id string) {
 	a.keyPane = id
+	if a.composerVisibleByID(id) {
+		st := a.composerPane(id)
+		st.wantFocus = true
+		st.input.Focus()
+		return
+	}
 	a.paneRef(id).Focus()
 }
 
@@ -347,6 +354,7 @@ func (a *App) paneCard(c *ui.Context, pal *palette, bar ui.TitleBar, shown float
 		} else {
 			dragging = a.paneHeader(c, pal, bar, shown, s, p, top, left, right, multi, focused, hovered)
 			a.paneTerminal(c, pal, s, p)
+			a.paneComposer(c, pal, s, p, focused)
 		}
 		if multi && !p.Browser() && a.set.DimUnfocused {
 			// The terminals the user is not in fade, text and all.
@@ -716,12 +724,22 @@ func (a *App) paneTerminal(c *ui.Context, pal *palette, s *proto.Session, p *pro
 	// takes the colors of the cells beside it, so that a full-screen
 	// program's background reaches the card's edges.
 	body := ui.Box(c.Key("body")).Grow(1).MinHeight(0)
+	if a.composerVisible(p) {
+		// Prevent mouse-down on the terminal from ever stealing keyboard focus
+		// (even for a single frame, which would flash the terminal cursor).
+		body.KeepFocus()
+	}
 	// A file or folder of the Files tab dropped on the terminal: its
 	// path, as a file dropped from the file manager types it.
 	_, fileOver := ui.DragOver[fileDrag](body)
 	if d, ok := ui.Drop[fileDrag](body); ok {
 		sid, pid := s.ID, p.ID
-		a.defer_(func() { a.insertPath(sid, pid, d) })
+		if a.composerVisible(p) {
+			rel := quotePath(runtime.GOOS, p.Shell, d.path)
+			a.defer_(func() { a.insertComposerText(pid, rel+" ") })
+		} else {
+			a.defer_(func() { a.insertPath(sid, pid, d) })
+		}
 	}
 	body.Children(func() {
 		if fileOver {
@@ -734,14 +752,35 @@ func (a *App) paneTerminal(c *ui.Context, pal *palette, s *proto.Session, p *pro
 		switch {
 		case e != nil && e.term != nil:
 			ref := a.paneRef(p.ID)
-			termAccess(terminal.View(c.Key("term"), e.term).Fill().Bind(ref), e.term, ref.Focused(c))
+			tv := terminal.View(c.Key("term"), e.term).Fill().Bind(ref)
+			if a.composerVisible(p) {
+				tv.InputMethod(false).KeepFocus()
+				if tv.Pressed() {
+					if a.focusOf(s) != p.ID {
+						a.setFocus(s, p.ID)
+					}
+					st := a.composerPane(p.ID)
+					if !st.input.Focused(c) {
+						st.wantFocus = true
+					}
+				}
+			}
+			termAccess(tv, e.term, ref.Focused(c))
 			if link, isPath, at := e.term.HoveredLink(); isPath {
 				a.imagePeek(p.ID, link, at, ref.Bounds(c))
 			} else if path, ok := filePeekPath(link, a.hostOf(p.ID).windows()); ok {
 				a.imagePeek(p.ID, path, at, ref.Bounds(c))
 			}
-			if ref.Focused(c) && a.focusOf(s) != p.ID {
-				a.setFocus(s, p.ID)
+			if ref.Focused(c) {
+				if a.focusOf(s) != p.ID {
+					a.setFocus(s, p.ID)
+				}
+				// While Modern Input is open, the terminal above must not hold
+				// keyboard focus: immediately return focus to Modern Input in
+				// the same frame.
+				if a.composerVisible(p) {
+					a.composerPane(p.ID).wantFocus = true
+				}
 			}
 			if a.find.pane == p.ID {
 				a.findBar(c, pal, p, e.term)

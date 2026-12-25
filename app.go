@@ -14,6 +14,7 @@ import (
 	"runtime"
 	"slices"
 	"strings"
+	"sync/atomic"
 	"time"
 
 	"github.com/egoist/mygo"
@@ -79,6 +80,7 @@ const (
 type termEntry struct {
 	term    *terminal.Terminal
 	stream  *client.Stream
+	conn    *gated
 	err     string
 	started time.Time
 }
@@ -146,6 +148,7 @@ type App struct {
 
 	pal     paletteState
 	find    findState
+	comp    composerState
 	confirm *confirmation
 	wtAsk   *worktreeAsk
 	// endedAll shows all of the sidebar's Ended; skillMissing tells, as
@@ -646,6 +649,7 @@ func (a *App) dropTerm(id string) {
 	if a.find.pane == id {
 		a.find.pane = ""
 	}
+	a.dropComposer(id)
 	a.lru = slices.DeleteFunc(a.lru, func(x string) bool { return x == id })
 }
 
@@ -653,12 +657,54 @@ func (a *App) dropTerm(id string) {
 // of the first, which then shows the session as it is.
 type gated struct {
 	*client.Stream
-	ready chan struct{}
+	ready  chan struct{}
+	locked atomic.Bool
 }
 
 func (g *gated) Read(p []byte) (int, error) {
 	<-g.ready
 	return g.Stream.Read(p)
+}
+
+// Write drops user typing/paste writes from terminal.View while Modern Input
+// owns keyboard input on this pane, while still letting VT query replies pass.
+func (g *gated) Write(p []byte) (int, error) {
+	if g.locked.Load() && !isTerminalProtocolReply(p) {
+		return len(p), nil
+	}
+	return g.Stream.Write(p)
+}
+
+func isTerminalProtocolReply(p []byte) bool {
+	if len(p) < 3 || p[0] != 0x1b {
+		return false
+	}
+	switch p[1] {
+	case '[':
+		// Focus reports.
+		if len(p) == 3 && (p[2] == 'I' || p[2] == 'O') {
+			return true
+		}
+		// Never treat bracketed paste (\x1b[200~...) as a protocol reply.
+		last := p[len(p)-1]
+		switch last {
+		case 'c', 'R', 'n', 't', 'u', 'm':
+			for _, b := range p[2 : len(p)-1] {
+				if (b < '0' || b > '9') && b != ';' && b != '?' && b != '>' && b != '=' {
+					return false
+				}
+			}
+			return len(p) > 3
+		}
+		return false
+	case ']':
+		// OSC color queries (4, 10, 11, 12).
+		return len(p) > 4 && (p[2] == '4' || p[2] == '1')
+	case 'P':
+		// DCS replies.
+		return true
+	}
+	return false
 }
 
 // ensureTerm attaches a terminal to a session, unless one is.
@@ -705,7 +751,8 @@ func (a *App) ensureTerm(id string) {
 			term.Resize(stream.Welcome.Cols, stream.Welcome.Rows)
 			stream.OnResized = term.Resize
 			close(g.ready)
-			e.term, e.stream = term, stream
+			g.locked.Store(a.composerVisibleByID(id))
+			e.term, e.stream, e.conn = term, stream, g
 			// Shown, it takes the window's size (claimShown).
 			if s := a.session(a.selected); s != nil && a.here() && slices.Contains(shownPanes(s), id) {
 				go stream.Claim()
@@ -886,6 +933,13 @@ func (a *App) termOptions(id string, conn *gated) terminal.Options {
 		// and end, and ⌥← and ⌥→ move by a word, as in Ghostty
 		// (macKeySend).
 		OnKey: func(mods ui.Modifiers, key ui.Key) bool {
+			if a.composerVisibleByID(id) {
+				if mods&ui.Cmd != 0 && key != ui.KeyV && macKeySend(mods, key) == nil {
+					return false
+				}
+				a.focusPane(id)
+				return true
+			}
 			if runtime.GOOS != "darwin" {
 				return false
 			}
@@ -910,7 +964,13 @@ func (a *App) termOptions(id string, conn *gated) terminal.Options {
 		OpenLink: func(link string) bool { return a.openLink(id, link) },
 		// An image alone on the clipboard pastes as the path of a file
 		// with it, which agents take as an image they attach.
-		OnPaste: func(d transfer.Data) bool { return a.pasteImage(id, d) },
+		OnPaste: func(d transfer.Data) bool {
+			if a.composerVisibleByID(id) {
+				a.pasteToComposer(id, d)
+				return true
+			}
+			return a.pasteImage(id, d)
+		},
 		// A selection copied as it ends shows nothing else: say so.
 		OnCopy: func(_ string, by terminal.CopySource) {
 			if by == terminal.CopySelect {
